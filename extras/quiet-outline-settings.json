@@ -1,0 +1,11 @@
+{
+  "search_support": false,
+  "level_switch": true,
+  "markdown": true,
+  "expand_level": "1",
+  "ellipsis": true,
+  "locate_by_cursor": true,
+  "patch_color": true,
+  "primary_color_light": "#e477a0",
+  "primary_color_dark": "#e477a0"
+}

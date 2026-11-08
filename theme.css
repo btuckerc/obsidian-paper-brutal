@@ -1,0 +1,618 @@
+/* ==========================================================================
+   Paper Brutal: warm paper UI, heavy rules, pink accents. Light + dark.
+
+   How it is built
+   - Every rule below reads role tokens (--line, --paper, --on-accent, …).
+   - .theme-light and .theme-dark only assign colours to those roles, so a
+     tweak to any rule lands in both modes at once.
+
+   Line system
+   - --rule-major (3px): pane dividers, tab bars, main tabs, status bar edge
+   - --rule-minor (2px): small boxes (sidebar tab icons, buttons, popovers,
+     slider handle)
+   - 1px --hairline only inside content (tables)
+   All rules use --line.
+   ========================================================================== */
+
+/* --- Shared metrics ------------------------------------------------------ */
+body {
+  --rule-major: 3px;
+  --rule-minor: 2px;
+
+  --font-interface-theme: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Helvetica Neue", "Segoe UI", sans-serif;
+  --font-text-theme: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Helvetica Neue", "Segoe UI", sans-serif;
+  --font-monospace-theme: "SF Mono", Menlo, "Osaka-Mono", Consolas, monospace;
+  --line-height-normal: 1.65;
+  --file-line-width: 760px;
+  --h1-size: 1.6em;
+  --h2-size: 1.42em;
+  --h3-size: 1.22em;
+  --h4-size: 1.1em;
+  --h1-weight: 800;
+  --h2-weight: 800;
+  --h3-weight: 700;
+  --h4-weight: 700;
+  --h1-line-height: 1.3;
+  --bold-weight: 700;
+
+  --icon-opacity: 1;
+  --icon-opacity-hover: 1;
+  --icon-stroke: 1.75px;
+  --clickable-icon-radius: 0px;
+  --radius-s: 3px;
+  --radius-m: 4px;
+  --radius-l: 4px;
+
+  --tab-curve: 0px;
+  --tab-radius: 0px;
+  --tab-radius-active: 0px;
+  --tab-max-width: 215px;
+  --tab-width: 215px;
+  --tab-divider-color: transparent;
+  --divider-width: var(--rule-major);
+  --tab-outline-width: var(--rule-major);
+
+  --link-decoration-thickness: 2px;
+  --link-unresolved-opacity: 1;
+  --link-unresolved-decoration-style: dashed;
+
+  --bases-table-row-height: 32px;
+  --bases-table-container-border-width: 0;
+  --bases-table-font-size: 13px;
+  --bases-table-header-weight: 500;
+
+  --modal-border-width: var(--rule-minor);
+  --modal-radius: 0;
+  --prompt-border-width: var(--rule-minor);
+  --blockquote-border-thickness: var(--rule-major);
+}
+
+/* --- Light palette: ink on warm paper ----------------------------------- */
+.theme-light {
+  --line: #1e1d22;
+  --on-accent: #1e1d22;
+  --shadow: #1e1d22;
+  --paper: #eae7de;
+  --paper-alt: #e3e0d7;
+  --paper-dark: #dedacf;
+  --hairline: #cfcbc0;
+  --pink: #e477a0;
+  --pink-hover: #ea8db0;
+  --pink-soft: #e0b7bd;
+  --on-pink-soft: #1e1d22;
+  --glyph: #4a4843;
+  --hover-wash: rgba(30, 29, 34, 0.07);
+  --hover-wash-strong: rgba(30, 29, 34, 0.11);
+  --row-hover: #e2ded4;
+  --code-bg: #e3e0d7;
+  --header-band: #dedacf;
+  --tooltip-bg: #1e1d22;
+  --tooltip-fg: #eae7de;
+  --tooltip-shadow: rgba(30, 29, 34, 0.28);
+  --slider-rail: #b8b4aa;
+  --slider-fill: #8b877e;
+  --warning: #e07a6b;
+
+  --text-normal: #2b2a2f;
+  --text-muted: #5d5b55;
+  --text-faint: #8b877e;
+  --scrollbar-thumb-bg: #6f6c66;
+  --text-selection: rgba(228, 119, 160, 0.28);
+  --text-highlight-bg: rgba(228, 119, 160, 0.25);
+  --link-unresolved-decoration-color: rgba(228, 119, 160, 0.5);
+}
+
+/* --- Dark palette: bone rules on warm charcoal --------------------------- */
+.theme-dark {
+  --line: #aaa392;
+  --on-accent: #1e1d22;
+  --shadow: #6e685d;
+  --paper: #22201d;
+  --paper-alt: #1c1b18;
+  --paper-dark: #191816;
+  --hairline: #36332e;
+  --pink: #e477a0;
+  --pink-hover: #ec8fb2;
+  --pink-soft: #5c3a47;
+  --on-pink-soft: #f3e7ea;
+  --glyph: #b9b2a3;
+  --hover-wash: rgba(242, 235, 220, 0.07);
+  --hover-wash-strong: rgba(242, 235, 220, 0.12);
+  --row-hover: #2a2824;
+  --code-bg: #2d2a26;
+  --header-band: #2a2824;
+  --tooltip-bg: #e9e4d8;
+  --tooltip-fg: #1e1d22;
+  --tooltip-shadow: rgba(0, 0, 0, 0.5);
+  --slider-rail: #4a4640;
+  --slider-fill: #8f897d;
+  --warning: #d9705f;
+
+  --text-normal: #e7e2d7;
+  --text-muted: #aaa497;
+  --text-faint: #837d72;
+  --scrollbar-thumb-bg: #5f5b54;
+  --text-selection: rgba(228, 119, 160, 0.30);
+  --text-highlight-bg: rgba(228, 119, 160, 0.28);
+  --link-unresolved-decoration-color: rgba(228, 119, 160, 0.45);
+}
+
+/* --- Role → Obsidian variables (both modes) ------------------------------ */
+:is(.theme-light, .theme-dark) {
+  --background-primary: var(--paper);
+  --background-primary-alt: var(--paper-alt);
+  --background-secondary: var(--paper-dark);
+  --background-secondary-alt: var(--paper-dark);
+  --background-modifier-border: var(--hairline);
+  --background-modifier-border-hover: var(--text-faint);
+  --background-modifier-border-focus: var(--line);
+  --background-modifier-hover: var(--hover-wash);
+  --background-modifier-active-hover: var(--hover-wash-strong);
+  --background-modifier-form-field: var(--paper);
+  --titlebar-background: var(--paper-dark);
+  --titlebar-background-focused: var(--paper-dark);
+  --titlebar-border-color: var(--line);
+  --tab-container-background: var(--paper-dark);
+  --ribbon-background: var(--paper-dark);
+  --ribbon-background-collapsed: var(--paper-dark);
+  --status-bar-background: var(--paper-dark);
+
+  --text-accent: var(--pink);
+  --text-accent-hover: var(--pink-hover);
+  --icon-color: var(--glyph);
+  --icon-color-hover: var(--text-normal);
+  --icon-color-focused: var(--text-normal);
+  --icon-color-active: var(--text-normal);
+
+  --interactive-accent: var(--pink);
+  --interactive-accent-hover: var(--pink-hover);
+  --color-accent: var(--pink);
+  --color-accent-1: var(--pink-hover);
+  --color-accent-2: #f3a7c3;
+  --checkbox-color: var(--pink);
+  --checkbox-color-hover: var(--pink-hover);
+  --checkbox-border-color: var(--line);
+  --nav-item-background-hover: var(--hover-wash);
+  --nav-item-background-active: var(--pink-soft);
+  --nav-item-color-active: var(--on-pink-soft);
+
+  --divider-color: var(--line);
+  --divider-color-hover: var(--pink);
+  --tab-outline-color: var(--line);
+  --tab-background-active: var(--pink);
+  --tab-text-color: var(--text-muted);
+  --tab-text-color-active: var(--on-accent);
+  --tab-text-color-focused: var(--text-muted);
+  --tab-text-color-focused-active: var(--on-accent);
+  --tab-text-color-focused-active-current: var(--on-accent);
+
+  --link-color: var(--text-normal);
+  --link-color-hover: var(--text-normal);
+  --link-external-color: var(--text-normal);
+  --link-external-color-hover: var(--text-normal);
+  --link-unresolved-color: var(--text-muted);
+
+  --scrollbar-bg: transparent;
+  --scrollbar-active-thumb-bg: var(--text-muted);
+
+  --bases-table-header-background: var(--header-band);
+  --bases-table-header-background-hover: var(--paper-alt);
+  --bases-table-header-color: var(--text-muted);
+  --bases-table-border-color: var(--hairline);
+  --bases-table-row-background-hover: var(--hover-wash);
+  --bases-table-cell-background-selected: rgba(228, 119, 160, 0.18);
+
+  --table-border-color: var(--hairline);
+  --table-header-background: var(--paper-dark);
+  --table-row-alt-background: var(--paper-alt);
+  --blockquote-border-color: var(--pink);
+  --callout-default: 228, 119, 160;
+  --callout-info: 228, 119, 160;
+  --hr-color: var(--line);
+  --code-background: var(--code-bg);
+  --modal-border-color: var(--line);
+  --prompt-border-color: var(--line);
+}
+
+/* --- Surfaces -------------------------------------------------------------- */
+:is(.theme-light, .theme-dark) .workspace-split.mod-root,
+:is(.theme-light, .theme-dark) .workspace-split.mod-root .view-content,
+:is(.theme-light, .theme-dark) .workspace-split.mod-root .view-header {
+  background-color: var(--paper);
+}
+:is(.theme-light, .theme-dark) .workspace-split.mod-right-split .workspace-leaf-content,
+:is(.theme-light, .theme-dark) .workspace-split.mod-right-split .view-content {
+  background-color: var(--paper-dark);
+}
+:is(.theme-light, .theme-dark) .view-header {
+  border-bottom: none;
+}
+:is(.theme-light, .theme-dark) .view-header-title-parent,
+:is(.theme-light, .theme-dark) .view-header-breadcrumb {
+  color: var(--text-muted);
+}
+
+/* The corner sidebar toggles sit outside the tab bars; carry the rule under them */
+:is(.theme-light, .theme-dark) .sidebar-toggle-button {
+  box-sizing: border-box;
+  height: var(--header-height);
+  border-bottom: var(--rule-major) solid var(--line);
+}
+
+/* --- Main tabs: square pink slab, 3px frame open at the bottom ----------- */
+:is(.theme-light, .theme-dark) .workspace .mod-root .workspace-tab-header-container-inner {
+  margin: 6px -5px 0;
+  padding: 0 12px;
+  gap: 0;
+}
+:is(.theme-light, .theme-dark) .workspace .mod-root .workspace-tab-header {
+  padding: 0;
+  border: var(--rule-major) solid transparent;
+  border-bottom: none;
+  border-radius: 0;
+}
+:is(.theme-light, .theme-dark) .workspace .mod-root .workspace-tab-header .workspace-tab-header-inner {
+  padding: 0 10px;
+  border-radius: 0;
+}
+:is(.theme-light, .theme-dark) .workspace .mod-root .workspace-tab-header.is-active {
+  background-color: var(--pink);
+  border-color: var(--line);
+  box-shadow: none;
+}
+:is(.theme-light, .theme-dark) .workspace .mod-root .workspace-tab-header.is-active::before,
+:is(.theme-light, .theme-dark) .workspace .mod-root .workspace-tab-header.is-active::after {
+  display: none;
+}
+:is(.theme-light, .theme-dark) .workspace .mod-root .workspace-tab-header.is-active :is(.workspace-tab-header-inner-title, .workspace-tab-header-inner-icon) {
+  font-weight: 600;
+  color: var(--on-accent);
+}
+:is(.theme-light, .theme-dark) .workspace .mod-root .workspace-tab-header .workspace-tab-header-inner-close-button {
+  color: var(--text-muted);
+  border-radius: 0;
+}
+:is(.theme-light, .theme-dark) .workspace .mod-root .workspace-tab-header.is-active .workspace-tab-header-inner-close-button {
+  color: color-mix(in srgb, var(--on-accent) 60%, transparent);
+}
+/* Hover washes stop at the inside of the (transparent) frame */
+:is(.theme-light, .theme-dark) .workspace-tab-header {
+  background-clip: padding-box;
+}
+/* Type icon on non-note tabs (Base, Canvas, …) */
+:is(.theme-light, .theme-dark) .workspace .mod-root .workspace-tab-header:not([data-type="markdown"]):not([data-type="empty"]) .workspace-tab-header-inner-icon {
+  display: flex;
+}
+
+/* --- Sidebar tab icons: active one is a 2px box with offset shadow ------- */
+:is(.theme-light, .theme-dark) .mod-sidedock .workspace-tab-header-container-inner {
+  gap: 6px;
+  padding-top: 0;
+}
+:is(.theme-light, .theme-dark) .mod-sidedock .workspace-tab-header-container .workspace-tab-header {
+  border: var(--rule-minor) solid transparent;
+  border-radius: 0;
+}
+:is(.theme-light, .theme-dark) .mod-sidedock .workspace-tab-header-container .workspace-tab-header .workspace-tab-header-inner {
+  padding: 3px 8px;
+  border-radius: 0;
+}
+:is(.theme-light, .theme-dark) .mod-sidedock .workspace-tab-header-container .workspace-tab-header.is-active {
+  background-color: var(--paper);
+  border-color: var(--line);
+  box-shadow: var(--rule-minor) var(--rule-minor) 0 var(--shadow);
+}
+
+/* --- Hover: one quiet wash everywhere, full-strength glyph --------------- */
+@media (hover: hover) {
+  :is(.theme-light, .theme-dark) .clickable-icon:hover,
+  :is(.theme-light, .theme-dark) .side-dock-ribbon-action:hover,
+  :is(.theme-light, .theme-dark) .nav-action-button:hover,
+  :is(.theme-light, .theme-dark) .view-action:hover {
+    background-color: var(--hover-wash);
+    color: var(--text-normal);
+  }
+  :is(.theme-light, .theme-dark) .workspace-tab-header:not(.is-active):hover {
+    box-shadow: none;
+  }
+  :is(.theme-light, .theme-dark) .workspace-tab-header:hover .workspace-tab-header-inner {
+    background-color: transparent;
+  }
+  :is(.theme-light, .theme-dark) .workspace .mod-root .workspace-tab-header:not(.is-active):hover {
+    background-color: var(--hover-wash);
+  }
+  :is(.theme-light, .theme-dark) .workspace .mod-root .workspace-tab-header .workspace-tab-header-inner-close-button:hover {
+    background-color: var(--hover-wash-strong);
+    color: var(--text-normal);
+  }
+  :is(.theme-light, .theme-dark) .workspace .mod-root .workspace-tab-header.is-active .workspace-tab-header-inner-close-button:hover {
+    background-color: rgba(30, 29, 34, 0.14);
+    color: var(--on-accent);
+  }
+  :is(.theme-light, .theme-dark) .mod-sidedock .workspace-tab-header-container .workspace-tab-header:not(.is-active):hover {
+    background-color: var(--hover-wash);
+  }
+  :is(.theme-light, .theme-dark) .mod-sidedock .workspace-tab-header-container .workspace-tab-header.is-active:hover {
+    background-color: var(--paper);
+  }
+  :is(.theme-light, .theme-dark) .menu-item:hover:not(.is-disabled):not(.is-label),
+  :is(.theme-light, .theme-dark) .suggestion-item:hover {
+    background-color: var(--hover-wash);
+  }
+  :is(.theme-light, .theme-dark) .quiet-outline .n-tree.n-tree--block-line .n-tree-node:not(.located):not(.n-tree-node--selected):hover {
+    background-color: var(--hover-wash);
+  }
+}
+:is(.theme-light, .theme-dark) .menu-item.selected:not(.is-disabled):not(.is-label),
+:is(.theme-light, .theme-dark) .suggestion-item.is-selected {
+  background-color: var(--pink-soft);
+  color: var(--on-pink-soft);
+}
+:is(.theme-light, .theme-dark) .bases-toolbar .text-icon-button,
+:is(.theme-light, .theme-dark) .bases-toolbar .clickable-icon {
+  border-radius: 0;
+}
+
+/* --- Buttons: 2px box that lifts on hover and presses on click ---------- */
+:is(.theme-light, .theme-dark) button:not(.clickable-icon) {
+  border: var(--rule-minor) solid var(--line);
+  border-radius: 0;
+  box-shadow: var(--rule-minor) var(--rule-minor) 0 var(--shadow);
+  background-color: var(--paper);
+  color: var(--text-normal);
+  transition: transform 90ms ease, box-shadow 90ms ease, background-color 90ms ease;
+}
+:is(.theme-light, .theme-dark) button.mod-cta {
+  background-color: var(--pink);
+  color: var(--on-accent);
+}
+:is(.theme-light, .theme-dark) button.mod-warning {
+  background-color: var(--warning);
+  color: var(--on-accent);
+}
+@media (hover: hover) {
+  :is(.theme-light, .theme-dark) button:not(.clickable-icon):hover {
+    background-color: var(--paper-alt);
+    box-shadow: 3px 3px 0 var(--shadow);
+    transform: translate(-1px, -1px);
+  }
+  :is(.theme-light, .theme-dark) button.mod-cta:hover {
+    background-color: var(--pink-hover);
+  }
+}
+:is(.theme-light, .theme-dark) button:not(.clickable-icon):active {
+  box-shadow: 0 0 0 var(--shadow);
+  transform: translate(var(--rule-minor), var(--rule-minor));
+}
+
+/* --- Tooltips: inverted label, soft 2px offset, 4px gap from rules ------- */
+:is(.theme-light, .theme-dark) .tooltip {
+  background-color: var(--tooltip-bg);
+  color: var(--tooltip-fg);
+  border: none;
+  border-radius: 0;
+  box-shadow: var(--rule-minor) var(--rule-minor) 0 var(--tooltip-shadow);
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  padding: 5px 9px;
+  letter-spacing: 0.01em;
+}
+:is(.theme-light, .theme-dark) .tooltip.mod-right {
+  margin-top: 0;
+  margin-left: 4px;
+}
+:is(.theme-light, .theme-dark) .tooltip.mod-left {
+  margin-top: 0;
+  margin-right: 4px;
+}
+:is(.theme-light, .theme-dark) .tooltip.mod-top {
+  margin-top: -4px;
+}
+:is(.theme-light, .theme-dark) .tooltip .tooltip-arrow {
+  display: none;
+}
+
+/* --- Popovers, menus, modals: 2px box + offset shadow -------------------- */
+:is(.theme-light, .theme-dark) .menu,
+:is(.theme-light, .theme-dark) .suggestion-container,
+:is(.theme-light, .theme-dark) .popover.hover-popover,
+:is(.theme-light, .theme-dark) .modal,
+:is(.theme-light, .theme-dark) .prompt {
+  border: var(--rule-minor) solid var(--line);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--shadow);
+}
+:is(.theme-light, .theme-dark) .menu-item,
+:is(.theme-light, .theme-dark) .suggestion-item {
+  border-radius: 0;
+}
+
+/* --- Editor ------------------------------------------------------------- */
+:is(.theme-light, .theme-dark) .markdown-source-view,
+:is(.theme-light, .theme-dark) .markdown-preview-view {
+  letter-spacing: 0.02em;
+}
+:is(.theme-light, .theme-dark) .markdown-rendered :is(h1, h2),
+:is(.theme-light, .theme-dark) .HyperMD-header-1,
+:is(.theme-light, .theme-dark) .HyperMD-header-2 {
+  letter-spacing: -0.01em;
+}
+:is(.theme-light, .theme-dark) .HyperMD-header,
+:is(.theme-light, .theme-dark) .markdown-rendered :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--text-normal);
+}
+
+/* Links everywhere (editor, reading view, Bases cells) */
+:is(.theme-light, .theme-dark) a.internal-link,
+:is(.theme-light, .theme-dark) a.external-link,
+:is(.theme-light, .theme-dark) .cm-hmd-internal-link .cm-underline,
+:is(.theme-light, .theme-dark) .cm-s-obsidian span.cm-hmd-internal-link,
+:is(.theme-light, .theme-dark) .cm-s-obsidian span.cm-url,
+:is(.theme-light, .theme-dark) .cm-s-obsidian span.cm-link,
+:is(.theme-light, .theme-dark) .bases-td a,
+:is(.theme-light, .theme-dark) .bases-td .internal-link {
+  color: var(--text-normal);
+  text-decoration-line: underline;
+  text-decoration-color: var(--pink);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+@media (hover: hover) {
+  :is(.theme-light, .theme-dark) a.internal-link:hover,
+  :is(.theme-light, .theme-dark) a.external-link:hover,
+  :is(.theme-light, .theme-dark) .bases-td a:hover {
+    color: var(--text-normal);
+    text-decoration-color: var(--text-normal);
+  }
+}
+:is(.theme-light, .theme-dark) a.external-link {
+  background-image: none;
+  padding-right: 0;
+}
+
+:is(.theme-light, .theme-dark) .callout {
+  border: var(--rule-minor) solid var(--line);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--shadow);
+  background-color: var(--paper);
+}
+
+/* --- Scrollbars: warm-grey pills, always visible ------------------------- */
+:is(.theme-light, .theme-dark) ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+:is(.theme-light, .theme-dark) ::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb-bg);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 10px;
+  min-height: 40px;
+}
+
+/* --- File explorer -------------------------------------------------------- */
+:is(.theme-light, .theme-dark) .nav-file-title.is-active,
+:is(.theme-light, .theme-dark) .tree-item-self.is-active {
+  background-color: var(--pink-soft);
+  color: var(--on-pink-soft);
+  font-weight: 600;
+}
+
+/* --- Bases table ---------------------------------------------------------- */
+:is(.theme-light, .theme-dark) .bases-view,
+:is(.theme-light, .theme-dark) .bases-table-container {
+  background-color: var(--paper);
+}
+:is(.theme-light, .theme-dark) .bases-view {
+  padding-bottom: 44px;
+}
+:is(.theme-light, .theme-dark) .bases-tbody .bases-td {
+  background-color: var(--paper);
+}
+:is(.theme-light, .theme-dark) .bases-thead,
+:is(.theme-light, .theme-dark) .bases-thead .bases-table-header {
+  background-color: var(--header-band);
+}
+:is(.theme-light, .theme-dark) .bases-thead {
+  min-width: 100%;
+}
+:is(.theme-light, .theme-dark) .bases-td,
+:is(.theme-light, .theme-dark) .bases-td .bases-rendered-value,
+:is(.theme-light, .theme-dark) .bases-td a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  :is(.theme-light, .theme-dark) .bases-tbody .bases-tr:hover,
+  :is(.theme-light, .theme-dark) .bases-tbody .bases-tr:hover .bases-td {
+    background-color: var(--row-hover);
+  }
+}
+
+/* --- Quiet Outline plugin --------------------------------------------------- */
+:is(.theme-light, .theme-dark) .quiet-outline .n-tree .n-tree-node {
+  border-radius: 0;
+}
+:is(.theme-light, .theme-dark) .quiet-outline .n-tree .n-tree-node.n-tree-node--selected,
+:is(.theme-light, .theme-dark) .quiet-outline .n-tree .n-tree-node.located {
+  background-color: var(--pink-soft);
+}
+:is(.theme-light, .theme-dark) .quiet-outline .n-tree .n-tree-node.located .n-tree-node-content,
+:is(.theme-light, .theme-dark) .quiet-outline .n-tree .n-tree-node.n-tree-node--selected .n-tree-node-content {
+  color: var(--on-pink-soft);
+  font-weight: 700;
+}
+:is(.theme-light, .theme-dark) .quiet-outline .n-tree-node-indent::after {
+  border-color: var(--slider-rail);
+}
+/* Slider: thin rail, 2px handle, small square ticks (naive-ui sets inline vars) */
+:is(.theme-light, .theme-dark) .quiet-outline .n-slider {
+  --n-rail-height: 2px !important;
+  --n-fill-color: var(--slider-fill) !important;
+  --n-fill-color-hover: var(--text-muted) !important;
+  --n-rail-color: var(--slider-rail) !important;
+  --n-rail-color-hover: var(--slider-fill) !important;
+  --n-handle-size: 12px !important;
+  --n-handle-color: var(--paper) !important;
+  --n-handle-box-shadow: 0 0 0 var(--rule-minor) var(--line) !important;
+  --n-handle-box-shadow-hover: 0 0 0 var(--rule-minor) var(--line) !important;
+  --n-handle-box-shadow-active: 0 0 0 var(--rule-minor) var(--line) !important;
+  --n-handle-box-shadow-focus: 0 0 0 var(--rule-minor) var(--line) !important;
+  --n-dot-width: 6px !important;
+  --n-dot-width-active: 6px !important;
+  --n-dot-color: var(--paper) !important;
+  --n-dot-color-active: var(--paper) !important;
+  --n-dot-border: 1px solid var(--slider-fill) !important;
+  --n-dot-border-active: 1px solid var(--text-muted) !important;
+}
+:is(.theme-light, .theme-dark) .quiet-outline .n-slider .n-slider-handle,
+:is(.theme-light, .theme-dark) .quiet-outline .n-slider .n-slider-dot {
+  border-radius: 1px !important;
+}
+:is(.theme-light, .theme-dark) .quiet-outline .n-slider .n-slider-dot {
+  width: 6px !important;
+  height: 6px !important;
+}
+
+/* --- Calendar plugin ---------------------------------------------------- */
+:is(.theme-light, .theme-dark) #calendar-container {
+  --color-background-heading: transparent;
+  --color-background-day: transparent;
+  --color-background-weekend: transparent;
+  --color-dot: var(--pink);
+  --color-arrow: var(--text-muted);
+  --color-text-title: var(--text-normal);
+  --color-text-today: var(--pink);
+}
+:is(.theme-light, .theme-dark) #calendar-container .day.active,
+:is(.theme-light, .theme-dark) #calendar-container .day.active:hover {
+  background-color: var(--pink);
+  color: var(--on-accent);
+}
+
+/* --- Status bar: docked box framed by the major rule --------------------- */
+:is(.theme-light, .theme-dark) .workspace-split.mod-right-split > .workspace-leaf-resize-handle {
+  z-index: calc(var(--layer-status-bar) + 1);
+}
+:is(.theme-light, .theme-dark) .status-bar {
+  background-color: var(--paper-dark);
+  border: none;
+  border-top: var(--rule-major) solid var(--line);
+  border-left: var(--rule-major) solid var(--line);
+  border-radius: 0;
+  color: var(--text-muted);
+  max-width: 340px;
+  overflow: hidden;
+}
+/* Backlink count duplicates the Backlinks pane; dropping it keeps the bar compact */
+:is(.theme-light, .theme-dark) .status-bar-item.plugin-backlink {
+  display: none;
+}
+
+/* --- Self-hosted LiveSync: hide its floating in-editor overlay ----------- */
+:is(.theme-light, .theme-dark) .livesync-status {
+  display: none !important;
+}

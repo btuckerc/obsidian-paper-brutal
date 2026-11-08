@@ -1,0 +1,9 @@
+{
+  "id": "paper-ribbon",
+  "name": "Paper Ribbon",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Left ribbon shortcuts for the Paper Brutal layout.",
+  "author": "local",
+  "isDesktopOnly": true
+}
