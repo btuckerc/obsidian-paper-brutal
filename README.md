@@ -5,6 +5,14 @@ An Obsidian theme with warm paper surfaces, heavy ink rules and pink accents, in
 ![Light mode](screenshots/light.png)
 ![Dark mode](screenshots/dark.png)
 
+## What do I need to match the screenshots?
+
+[Paper Brutal requires Obsidian 1.9.0 or later](manifest.json). The theme
+alone gives you the paper background, ink borders and pink accents in
+both color schemes. For the outline slider, calendar or custom ribbon
+order, follow [the layout notes](#the-layout-in-the-screenshots). You can
+skip those plugins if you only want the theme.
+
 ## Install
 
 1. Copy `theme.css` and `manifest.json` into `<vault>/.obsidian/themes/Paper Brutal/`.
